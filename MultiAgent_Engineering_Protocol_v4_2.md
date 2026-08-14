@@ -1,6 +1,6 @@
-# Multi-Agent Software Engineering Protocol v4.2
+# Multi-Agent Software Engineering Protocol v4.3
 # Chandra AI Labs — Reusable Collaboration Framework
-# Last updated: 12 August 2026
+# Last updated: 14 August 2026
 #
 # This prompt defines HOW we build software.
 # Pair it with a project-specific requirements document
@@ -17,6 +17,14 @@
 # work is gated.
 #
 # ── CHANGELOG ─────────────────────────────────────────────────
+# v4.3 (2026-08-14): DOCUMENTATION CADENCE & ARTIFACTS. Adds §7.9:
+#   codifies the five standing doc artifacts (CHANGELOG, STATUS, README,
+#   phase-closure reports, learning docs) with fixed trigger/nature/owner/
+#   location; the CHANGELOG-is-a-log vs STATUS-is-a-snapshot invariant; a
+#   phase-closure report template (docs/phase-closure/phase-N.md) as the
+#   final act of §7.8; and a learnings convention (docs/learnings/NNNN-*.md).
+#   Reinforces the §0.1 #16 phase-boundary tie-in. Prompted by establishing a
+#   reliable doc baseline during the Portfolio Copilot build.
 # v4.2 (2026-08-12): MANDATORY PHASE-BOUNDARY DOC HYGIENE. Adds §7.8:
 #   at the end of EVERY phase, ALL relevant living docs (README,
 #   requirements + traceability, architecture, ADR index, roadmap
@@ -1996,6 +2004,42 @@ The hygiene pass is itself a small docs-only sub-phase / PR, authored by the
 Strategist (§7.6) and landed like any other change. Per §0.1 #16, skipping
 it is a logged protocol failure — the same standard as any other Section 0
 item.
+
+## 7.9 Documentation Cadence & Artifacts
+
+*(Extends §7.7 backlog and §7.8 phase-boundary hygiene. Added in v4.3.)*
+
+Standing documentation artifacts. Each has a fixed trigger, nature, owner, and location. The Worker updates the per-PR docs inside the same PR; the Strategist reviews the durable records; the Coordinator merges.
+
+| Doc | Trigger | Nature | Owner | Location |
+|-----|---------|--------|-------|----------|
+| CHANGELOG.md | every PR | append-only log | Worker, per PR | root |
+| STATUS.md | every PR / state change | current snapshot (overwrite) | Worker writes; Strategist resumes from it | docs/ |
+| README.md | end of phase + any build/run/deploy/config change | current how-to-run | Worker | root |
+| Phase closure report | phase close (final act of §7.8) | durable per-phase record | Worker drafts; Strategist reviews | docs/phase-closure/ |
+| Learning doc | on-need (a non-obvious lesson) | durable lesson | whoever hit it | docs/learnings/ |
+
+**Two invariants:**
+
+1. **CHANGELOG is an append-only *log*** (one line per PR, never rewritten). **STATUS is an overwritten *snapshot*** of current state — it must never accrete history or become a second changelog. If you are tempted to append to STATUS, the line belongs in CHANGELOG.
+2. **README must always run.** End-of-phase is the floor for a refresh; additionally, any PR that changes how the project is built, run, deployed, or configured updates the README in the same PR.
+
+**Phase-closure reports.** Written as the final act of §7.8 phase-boundary hygiene. A phase is NOT complete (§0.1 #16) until its closure report and README refresh have landed. One file per phase, `docs/phase-closure/phase-N.md`, concise (~1–2 pages) — a durable record, not a re-narration of every commit. Retroactive debt (phases closed before this rule) is cleared at the next hygiene pass. Template:
+
+    # Phase N — <name> — Closure Report
+    Status: Complete · Closed <date> · Milestone <Mx>
+    1. Goal — from the roadmap.
+    2. Exit criteria — table: criterion → met? → evidence (PR #, live check).
+    3. Sub-phases / PRs — one line each.
+    4. Key decisions & ADRs.
+    5. Requirements covered — F/A/O IDs → status.
+    6. Deferrals carried forward — backlog rows created, with why.
+    7. Verification — tests + any live/e2e evidence.
+    8. Learnings — links to docs/learnings entries raised this phase.
+
+**Learning docs.** On-need. Trigger: a failure mode, a gap a review caught, an environment gotcha, or a process adjustment worth not re-learning. Numbered like ADRs: `docs/learnings/NNNN-short-title.md`, short. Template: Context → What happened → Lesson → Rule / so-what. Each is listed in the relevant phase-closure report §8.
+
+**§0.1 #16 tie-in:** phase-boundary hygiene now includes "closure report written + README refreshed + any learnings captured."
 
 # ═══════════════════════════════════════════════════════════════
 # SECTION 8: TOKEN DISCIPLINE
